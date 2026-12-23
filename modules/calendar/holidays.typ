@@ -1,5 +1,5 @@
 #import "util.typ": get-month-day-count, pad-str, weekday-to-int
-#import "../util.typ": merge-dictionaries
+#import "../../core/util.typ": merge-dictionaries
 
 #let fixed-holidays = (
   January: (

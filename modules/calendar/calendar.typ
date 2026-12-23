@@ -1,6 +1,7 @@
-#import "util.typ": *
 #import "holidays.typ": fixed-holidays, moving-holidays
-#import "draw.typ": month-calendar
+#import "util.typ": *
+#import "../../core/util.typ": merge-dictionaries
+#import "draw.typ": month-calendar, prefixes
 
 #let process-ranges(events) = {
   let ranges = (:)

@@ -1,4 +1,4 @@
-#import "lib.typ": *
+#import "../lib.typ": *
 #show: homework.with(
   homework-title: "Homework 5",
   course-number: "ME 324",

@@ -1,5 +1,5 @@
 #import "util.typ": get-month-day-count, int-to-month, pad-str
-#import "../util.typ": make-array
+#import "../../core/util.typ": make-array
 
 #let prefixes = (
   "birthday": emoji.cake,

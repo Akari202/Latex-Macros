@@ -1,8 +1,9 @@
-#import "../config.typ": output-is-html
+#import "../../core/config.typ": output-is-html
+#import "../../core/numbering.typ": lib-numbering, make-tiered-numbering
 
 #let cfg-joiner = "->"
 
-#let cfg(numbering: false, grammar) = {
+#let cfg(numbering: auto, grammar) = {
   let inner-block = {
     set par(spacing: 1em)
     block(
@@ -42,51 +43,59 @@
     )
   }
 
-  if numbering {
-    let numbering-func = n => context {
-      std.numbering(
-        "1.1",
-        counter(heading.where(level: 1)).get().first(),
-        n,
-      )
+  let content-node = if output-is-html() {
+    html.div(class: "grammar", inner-block)
+  } else {
+    inner-block
+  }
+
+  context {
+    let lib-cfg = lib-numbering.get()
+    let raw-pat = if numbering == auto {
+      lib-cfg.kinds.at("grammar", default: none)
+    } else if numbering == false {
+      none
+    } else if type(numbering) == str {
+      numbering
+    } else {
+      lib-cfg.kinds.at("grammar", default: "1.1")
     }
 
-    return figure(
-      kind: "grammar",
-      supplement: "Grammar",
-      numbering: numbering-func,
-      outlined: true,
-      table(
-        columns: 2,
-        align: (center + horizon, left + horizon),
-        inset: 0.2em,
-        stroke: none,
-        if output-is-html() {
-          html.div(class: "grammar", inner-block)
-        } else {
-          inner-block
-        },
-        $(#context { counter(figure.where(kind: "grammar")).display(numbering-func) })$,
-      ),
-    )
-  } else {
-    return figure(
-      kind: "grammar",
-      supplement: "Grammar",
-      numbering: none,
-      outlined: true,
-      table(
-        columns: 1,
-        align: center + horizon,
-        inset: 0.2em,
-        stroke: none,
-        if output-is-html() {
-          html.div(class: "grammar", inner-block)
-        } else {
-          inner-block
-        },
-      ),
-    )
+    let fmt = if raw-pat == none or raw-pat == false {
+      none
+    } else {
+      make-tiered-numbering(raw-pat, tiered: lib-cfg.tiered)
+    }
+
+    if fmt != none {
+      figure(
+        kind: "grammar",
+        supplement: "Grammar",
+        numbering: fmt,
+        outlined: true,
+        table(
+          columns: 2,
+          align: (center + horizon, left + horizon),
+          inset: 0.2em,
+          stroke: none,
+          content-node, $(#counter(figure.where(kind: "grammar")).display(fmt))$,
+        ),
+      )
+    } else {
+      figure(
+        kind: "grammar",
+        supplement: "Grammar",
+        numbering: none,
+        outlined: true,
+        table(
+          columns: 1,
+          align: center + horizon,
+          inset: 0.2em,
+          stroke: none,
+          content-node,
+        ),
+      )
+    }
   }
 }
 

@@ -1,21 +1,8 @@
-#import "config.typ": author, color-config, output-is-html, show-grades, show-solutions
+#import "config.typ": (
+  author, color-config, default-numbering, output-is-html, show-grades, show-solutions,
+)
 #import "util.typ": get-now
-#import "util.typ"
-
-#let __merge-numberings(config, default: none) = {
-  let new = (equation: false, section: false, grammar: false, tiered: true)
-
-  if default != none {
-    for i in default.pairs() {
-      new.insert(..i)
-    }
-  }
-
-  for i in config.pairs() {
-    new.insert(..i)
-  }
-  return new
-}
+#import "numbering.typ": apply-numbering-rules
 
 #let debug(body) = {
   set block(stroke: green + 0.2pt)
@@ -29,23 +16,10 @@
 
 #let html-compat(body) = {
   context if output-is-html() {
-    show line.where(length: 100%): it => html.hr()
-
-    show math.equation: it => {
-      if sys.version < version(0, 15, 0) {
-        if it.block {
-          html.frame(it)
-        } else {
-          box(html.frame(it))
-        }
-      } else {
-        it
-      }
-    }
-
+    show line.where(length: 100%): _ => html.hr()
+    show pagebreak: _ => []
     show align: it => {
       let a = it.alignment
-
       let h = if a == left or a == left + top or a == left + horizon or a == left + bottom {
         "left"
       } else if a == right or a == right + top or a == right + horizon or a == right + bottom {
@@ -59,14 +33,8 @@
       } else {
         assert(false, message: "Unknown alignment")
       }
-
-      html.elem(
-        "div",
-        it.body,
-        attrs: (style: "text-align: " + h + ";"),
-      )
+      html.elem("div", it.body, attrs: (style: "text-align: " + h + ";"))
     }
-
     show image: it => {
       let width = if type(it.width) == relative {
         let length = it.width.length.to-absolute()
@@ -78,30 +46,9 @@
       } else {
         (:)
       }
-      let alt-title = if it.alt != none {
-        (alt: it.alt, title: it.alt)
-      } else {
-        (:)
-      }
-      html.elem(
-        "img",
-        attrs: (
-          src: it.source,
-        )
-          + width
-          + alt-title,
-      )
+      let alt-title = if it.alt != none { (alt: it.alt, title: it.alt) } else { (:) }
+      html.elem("img", attrs: (src: it.source) + width + alt-title)
     }
-
-    show pagebreak: it => []
-
-    //    show figure: it => {
-    //      html.frame(it.body)
-    //      if it.has("caption") and it.caption != none {
-    //          html.elem("figcaption", it.caption.body)
-    //      }
-    //    }
-
     body
   } else {
     body
@@ -119,30 +66,19 @@
   date: auto,
   description: none,
   ai-statement: none,
+  author: author,
   body,
 ) = {
   show: html-compat
+  show: apply-numbering-rules.with(numbering)
 
-  let numbering = __merge-numberings(numbering)
-
-  set document(
-    title: title,
-    description: description,
-    author: author,
-    date: date,
-  )
-
+  set document(title: title, description: description, author: author, date: date)
   set page(
     paper: if slides { "presentation-16-9" } else { "us-letter" },
     margin: margin,
     flipped: landscape,
   )
-
-  set text(
-    font: "New Computer Modern",
-    size: if slides { 16pt } else { 11pt },
-  )
-
+  set text(font: "New Computer Modern", size: if slides { 16pt } else { 11pt })
   set par(
     leading: 1.5em,
     spacing: 2em,
@@ -150,104 +86,41 @@
     first-line-indent: 0pt,
     linebreaks: "optimized",
   )
-
-  show heading: set block(
-    above: 1.5em,
-    below: 2em,
-  )
-
-  set math.equation(numbering: if numbering.equation {
-    "(1)"
-  } else {
-    none
-  })
-
-  set heading(numbering: if numbering.section {
-    "1.1.1"
-  } else {
-    none
-  })
-
-  show heading.where(level: 1): it => {
-    if numbering.tiered {
-      counter(figure.where(kind: "aside")).update(0)
-      counter(figure.where(kind: "theorem")).update(0)
-      counter(figure.where(kind: "definition")).update(0)
-      counter(figure.where(kind: "formula")).update(0)
-      counter(figure.where(kind: "example")).update(0)
-      counter(figure.where(kind: "grammar")).update(0)
-    }
-    it
-  }
-
-  show heading.where(level: 1): it => {
-    if numbering.tiered {
-      counter(figure.where(kind: "aside")).update(0)
-      counter(figure.where(kind: "theorem")).update(0)
-      counter(figure.where(kind: "definition")).update(0)
-      counter(figure.where(kind: "formula")).update(0)
-      counter(figure.where(kind: "example")).update(0)
-      counter(figure.where(kind: "grammar")).update(0)
-    }
-    it
-  }
-
-  set enum(numbering: "1.a.i.")
-
-  show math.equation: set block(
-    above: 1.7em,
-    below: 1.7em,
-  )
+  show heading: set block(above: 1.5em, below: 2em)
+  show math.equation: set block(above: 1.7em, below: 1.7em)
   set math.mat(delim: "[")
-
   set figure(placement: placement)
-  show figure.where(kind: raw): set block(breakable: true)
 
+  show figure.where(kind: raw): set block(breakable: true)
   show raw.where(block: true): set par(leading: 1em)
   show raw.where(block: true): set block(
-    fill: gray.lighten(90%),
-    stroke: gray,
+    fill: color-config.rawb-fill,
+    stroke: color-config.rawb,
     inset: (x: 8pt, y: 5pt),
     outset: (y: 3pt),
     radius: 2pt,
     width: 100%,
     breakable: true,
   )
-
   show raw.where(block: false): box.with(
-    fill: gray.lighten(80%),
-    // inset: (x: 3pt, y: 0pt),
+    fill: color-config.raw-fill,
+    stroke: color-config.raw,
     inset: (x: 3pt, y: 1pt),
-    // inset: (x: 5pt, y: 3pt),
     outset: (y: 3pt),
     radius: 2pt,
   )
-
-  set pagebreak(
-    weak: true,
-  )
-
-  set bibliography(
-    style: "american-society-of-mechanical-engineers",
-  )
-
-  set table(
-    stroke: none,
-  )
+  set pagebreak(weak: true)
+  set bibliography(style: "american-society-of-mechanical-engineers")
+  set table(stroke: none)
 
   body
 
+  if ai-statement != none {
+    [= Generative AI Statement]
+    ai-statement
+  }
   if bib {
-    if ai-statement != none {
-      [= Generative AI Statement]
-      ai-statement
-    }
     bibliography("refs.bib")
-  } else {
-    if ai-statement != none {
-      [= Genderative AI Statement]
-      ai-statement
-    }
   }
 }
 
@@ -265,6 +138,7 @@
   title-outline: true,
   date: auto,
   ai-statement: none,
+  author: author,
   body,
 ) = {
   show: minimal-setup.with(
@@ -272,10 +146,11 @@
     bib: bib,
     margin: margin,
     placement: placement,
-    numbering: __merge-numberings(numbering),
+    numbering: numbering,
     description: description,
     date: date,
     ai-statement: ai-statement,
+    author: author,
   )
 
   let fit-to-width(body) = context {
@@ -424,24 +299,28 @@
   course-number: "ME 000",
   course: "Course Name",
   instructor: "Professor Placeholder",
-  class-time: "",
-  due-date: "",
+  class-time: "Section 0",
+  due-date: "never",
   numbering: (:),
   bib: false,
   placement: none,
   ai-statement: none,
   grade: none,
   grade-feedback: none,
+  author: author,
   body,
 ) = {
+  let hw-numbering = (section: none, tiered: true, figure: "1") + numbering
+
   show: setup.with(
     title: align(center + horizon)[#course-number \ #course \ #homework-title],
     header-center: [#course-number: #homework-title],
-    numbering: __merge-numberings(numbering),
+    numbering: hw-numbering,
     bib: bib,
     placement: placement,
     description: [#course-number #course #homework-title],
     ai-statement: ai-statement,
+    author: author,
   )
 
   align(center + horizon)[
@@ -471,7 +350,6 @@
     #v(3in)
     #strong[#author] \
     #get-now().display("[month repr:long] [day], [year]")
-    // #datetime.today().display("[month repr:long] [day], [year]")
     #metadata("title") <titlepage>
   ]
 

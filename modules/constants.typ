@@ -1,5 +1,3 @@
-#import "units.typ": *
-
 // Mathematics
 #let pi = calc.pi
 #let euler-number = calc.e

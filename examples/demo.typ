@@ -1,8 +1,8 @@
-#import "lib.typ": *
+#import "../lib.typ": *
 #import "@preview/simple-plot:0.3.0": line-plot, plot
-#import "lib.typ": circuits.__all-components, circuits.draw-circuit
-#import units: Mohm, degC, degF, degK, degR, kohm, mpss, ohm, prefix, rankine, volts
-#import constants: g
+#import circuits: __all-components, draw-circuit
+#import units: Mohm, degC, degF, degK, degR, kohm, mpss, ohm, prefix, rankine, temperature, volts
+#import const: g
 #import cooking: format-ammount
 #import parser: (
   augment, cfg, draw-parse-tree, eliminate-left-recursion, generate-slr-table, parse-input,
@@ -13,6 +13,7 @@
   title: "Demo",
   margin: (x: 0.5in, y: 0.5in),
   landscape: true,
+  numbering: (kinds: (grammar: none), tiered: false),
 )
 
 // #show: debug

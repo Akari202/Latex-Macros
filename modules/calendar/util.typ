@@ -1,4 +1,4 @@
-#import "../util.typ": merge-dictionaries
+#import "../../core/util.typ": merge-dictionaries
 
 #let month-to-int(month) = {
   let months = (
@@ -139,12 +139,12 @@
 }
 
 // Acceptable inputs
-// str
+// path
 // list: (str/dict)
 // dict
 #let parse-event-input(input) = {
   let input-type = type(input)
-  if input-type == str {
+  if input-type == path {
     toml(input)
   } else if input-type == array {
     merge-dictionaries(input.map(i => { parse-event-input(i) }))
