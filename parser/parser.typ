@@ -16,6 +16,16 @@
     let a = trace.input.last().at(0)
     let action = action-table.at(a).at(s)
     trace.action.push(action)
+    if action == none {
+      trace.status = "error"
+      trace.error = (
+        type: "parse_error",
+        state: s,
+        token: a,
+        position: ip,
+      )
+      return trace
+    }
     if action.at(0) == "shift" {
       let s-prime = action.at(1)
       trace.stack.last().push(a)

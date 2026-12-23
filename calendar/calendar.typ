@@ -58,6 +58,38 @@
   return events
 }
 
+#let load-collated-events(
+  events: (:),
+  annual-events: (:),
+  add-holidays: true,
+  year-range: range(1970, 1971),
+) = {
+  let annual-events = parse-event-input(annual-events)
+  let events = parse-event-input(events)
+  return process-ranges(
+    merge-dictionaries(
+      events,
+      ..if add-holidays {
+        year-range.map(
+          i => (str(i): fixed-holidays),
+        )
+      } else {
+        ((:),)
+      },
+      ..if add-holidays {
+        year-range.map(
+          i => (str(i): moving-holidays(i)),
+        )
+      } else {
+        ((:),)
+      },
+      ..year-range.map(
+        i => (str(i): annual-events),
+      ),
+    ),
+  )
+}
+
 #let range-calendar(
   start: (year: 1970, month: 1),
   end: 1,
@@ -79,29 +111,11 @@
 
   let year-range = range(start.year, end.year + 1)
 
-  let annual-events = parse-event-input(annual-events)
-  let events = parse-event-input(events)
-  let all-events = process-ranges(
-    merge-dictionaries(
-      events,
-      ..if add-holidays {
-        year-range.map(
-          i => (str(i): fixed-holidays),
-        )
-      } else {
-        ((:),)
-      },
-      ..if add-holidays {
-        year-range.map(
-          i => (str(i): moving-holidays(i)),
-        )
-      } else {
-        ((:),)
-      },
-      ..year-range.map(
-        i => (str(i): annual-events),
-      ),
-    ),
+  let all-events = load-collated-events(
+    events: events,
+    annual-events: annual-events,
+    add-holidays: add-holidays,
+    year-range: year-range,
   )
 
   iterate-months(

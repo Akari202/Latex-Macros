@@ -11,6 +11,12 @@
 #let lerp = math.op("lerp")
 #let arctan2 = math.op("atan2")
 
+#let Col = math.op("Col")
+#let Nul = math.op("Nul")
+#let rank = math.op("rank")
+#let nullity = math.op("nullity")
+#let span(..body) = $op("span")lr({#body.pos().join(", ")})$
+
 #let arcsin = $op(sin^(-1))$
 #let arccos = $op(cos^(-1))$
 #let arctan = $op(tan^(-1))$

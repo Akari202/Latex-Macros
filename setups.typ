@@ -140,7 +140,7 @@
 
   set text(
     font: "New Computer Modern",
-    size: if slides { 22pt } else { 11pt },
+    size: if slides { 16pt } else { 11pt },
   )
 
   set par(
@@ -167,6 +167,18 @@
   } else {
     none
   })
+
+  show heading.where(level: 1): it => {
+    if numbering.tiered {
+      counter(figure.where(kind: "aside")).update(0)
+      counter(figure.where(kind: "theorem")).update(0)
+      counter(figure.where(kind: "definition")).update(0)
+      counter(figure.where(kind: "formula")).update(0)
+      counter(figure.where(kind: "example")).update(0)
+      counter(figure.where(kind: "grammar")).update(0)
+    }
+    it
+  }
 
   show heading.where(level: 1): it => {
     if numbering.tiered {

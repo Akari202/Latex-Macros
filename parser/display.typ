@@ -42,40 +42,52 @@
     )
   }
 
-  let numbering-func = if numbering {
-    n => context {
+  if numbering {
+    let numbering-func = n => context {
       std.numbering(
-        "(1.1)",
+        "1.1",
         counter(heading.where(level: 1)).get().first(),
         n,
       )
     }
-  } else {
-    return none
-  }
 
-  return figure(
-    kind: "grammar",
-    supplement: "Grammar",
-    numbering: numbering-func,
-    outlined: true,
-    table(
-      columns: if numbering { 2 } else { 1 },
-      align: if numbering { (center + horizon, left + horizon) } else { center + horizon },
-      inset: 0.2em,
-      stroke: none,
-      if output-is-html() {
-        html.div(class: "grammar", inner-block)
-      } else {
-        inner-block
-      },
-      if numbering != none {
-        context {
-          counter(figure.where(kind: "grammar")).display(numbering-func)
-        }
-      } else {},
-    ),
-  )
+    return figure(
+      kind: "grammar",
+      supplement: "Grammar",
+      numbering: numbering-func,
+      outlined: true,
+      table(
+        columns: 2,
+        align: (center + horizon, left + horizon),
+        inset: 0.2em,
+        stroke: none,
+        if output-is-html() {
+          html.div(class: "grammar", inner-block)
+        } else {
+          inner-block
+        },
+        $(#context { counter(figure.where(kind: "grammar")).display(numbering-func) })$,
+      ),
+    )
+  } else {
+    return figure(
+      kind: "grammar",
+      supplement: "Grammar",
+      numbering: none,
+      outlined: true,
+      table(
+        columns: 1,
+        align: center + horizon,
+        inset: 0.2em,
+        stroke: none,
+        if output-is-html() {
+          html.div(class: "grammar", inner-block)
+        } else {
+          inner-block
+        },
+      ),
+    )
+  }
 }
 
 #let display-action(action, wide: false) = {
@@ -183,7 +195,7 @@
 #let show-parse-trace(parse-trace) = {
   set par(leading: 0.5em)
   let counts = (
-    row: parse-trace.input.len(),
+    row: parse-trace.action.len(),
   )
   table(
     columns: 4,
@@ -196,7 +208,7 @@
       } else if y == counts.row + 1 {
         stroke.bottom = weight
       }
-      if x == 1 or x == 2 {
+      if (x == 0 and y == 0) or x == 1 or x == 2 {
         stroke.right = weight
       }
       return stroke
@@ -208,15 +220,23 @@
     ),
     ..range(counts.row)
       .map(i => {
+        let action = parse-trace.action.at(i)
+        let stack = if parse-trace.stack.at(i).len() == 0 { (math.epsilon,) } else {
+          parse-trace.stack.at(i)
+        }
+        let input = parse-trace.input.at(i).join(" ")
         (
           [(#i)],
-          align(left, raw(parse-trace.stack.at(i).map(str).join(" "))),
-          align(right, raw(parse-trace.input.at(i).join(" "))),
-          [#display-action(parse-trace.action.at(i), wide: true)],
+          align(left, raw(stack.map(str).join(" "))),
+          align(right, raw(input)),
+          if action == none {
+            [parse error]
+          } else {
+            [#display-action(action, wide: true)]
+          },
         )
       })
       .flatten(),
   )
 }
-
 

@@ -19,6 +19,7 @@
   "halloween": emoji.ghost,
   "st patrick's day": emoji.leaf.clover.four,
   "ides of march": emoji.knife.dagger,
+  "belize": "🇧🇿",
   "daylight savings time": emoji.clock.three,
 )
 
@@ -38,13 +39,12 @@
       if is-monday { text(fill: gray.darken(10%), name) } else { hide(name) },
     )
   } else if lowercase.ends-with("spacer hidden") {
-    let name = body.replace(" middle day hidden", "", count: 1).replace("_", "")
     block(
       width: 100% + 10pt,
       inset: (y: 2pt, x: 4pt),
       outset: (left: 8pt, right: -2pt),
       stroke: none,
-      hide(name),
+      hide(body),
       // name,
     )
   } else if lowercase.ends-with(" first day") {

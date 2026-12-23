@@ -3,6 +3,7 @@
 #let problem(name: none, body) = {
   counter("problem").step()
   counter("part").update(0)
+  counter(heading.where(level: 1)).step()
 
   context {
     let count = counter("problem").display()
@@ -62,6 +63,7 @@
   let numbering-func = if numbering {
     n => context {
       std.numbering(
+        // "1",
         "1.1",
         counter(heading.where(level: 1)).get().first(),
         n,
@@ -474,3 +476,21 @@
   }
 }
 
+#let transpose(input, rows, cols) = {
+  assert(
+    input.len() == rows * cols,
+    message: "Input length must equal rows * cols for transpose. The length is "
+      + str(input.len())
+      + ", expected length is "
+      + str(rows * cols),
+  )
+  let transposed = ()
+  for i in range(cols) {
+    for j in range(rows) {
+      transposed.push(input.at(j * cols + i))
+    }
+  }
+  return transposed
+}
+
+#let checkbox = box(width: 1em, height: 1em, stroke: 0.5pt, " ")
